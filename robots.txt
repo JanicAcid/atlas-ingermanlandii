@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://JanicAcid.github.io/atlas-ingermanlandii/sitemap.xml
