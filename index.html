@@ -833,7 +833,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     body .villPopup td.v{max-width:58vw}
     body .ptabs span{padding:5px 10px;font-size:12px}
     #counterChip{display:block}
-    #contourHint{left:8px!important;right:8px!important;max-width:none!important;bottom:56px;font-size:12px}
+    #contourHint{left:8px!important;right:52px!important;max-width:none!important;bottom:56px!important;font-size:12px!important;line-height:1.4}
     #diagBanner{left:8px!important;right:8px!important;transform:none!important;max-width:none!important}
     body .leaflet-control-attribution{font-size:9px;max-width:70vw}
   }
@@ -1659,15 +1659,87 @@ updateContours();
 })();
 </script>
 
+<script src="ads-config.js"></script>
 <script>
+/* ================= ДВИЖОК МОНЕТИЗАЦИИ =================
+   Все ID задаются в ads-config.js рядом с index.html.
+   Пока поля пустые — реклама не показывается, сайт работает как раньше. */
 (function(){
-  try{
-    var dl=document.getElementById('donateLink');
-    if(dl && (dl.getAttribute('href')||'').indexOf('http')===0) dl.style.display='inline-block';
-  }catch(e){}
+  var C = window.ATLAS_ADS || {};
+
+  /* 1. Яндекс.Метрика */
+  if (C.metrikaId) {
+    (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+      m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0];
+      k.async=1;k.src=r;a.parentNode.insertBefore(k,a)})
+    (window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');
+    ym(C.metrikaId,'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});
+  }
+
+  /* 2. РСЯ: блоки в панели (adSlot1) и в «Статистике» (adSlot2) */
+  function rsyaRender(blockId, hostId, extra){
+    var host = document.getElementById(hostId);
+    if (!host || !blockId) return;
+    host.hidden = false;
+    var d = document.createElement('div');
+    d.id = 'yandex_rtb_' + blockId;
+    host.appendChild(d);
+    window.yaContextCb = window.yaContextCb || [];
+    window.yaContextCb.push(function(){
+      try { Ya.Context.AdvManager.render(Object.assign({blockId: blockId, renderTo: d.id}, extra || {})); } catch(e){}
+    });
+  }
+  if (C.rsyaPanel || C.rsyaStats || C.rsyaSticky) {
+    rsyaRender(C.rsyaPanel, 'adSlot1');
+    rsyaRender(C.rsyaStats, 'adSlot2');
+    var yx = document.createElement('script');
+    yx.src = 'https://yandex.ru/ads/system/context.js'; yx.async = true;
+    document.head.appendChild(yx);
+  }
+
+  /* 3. Прилипающий баннер внизу экрана (телефон) — самый денежный формат РСЯ.
+        Резерв: Adsterra (если РСЯ не прошла модерацию). */
+  if (C.rsyaSticky || C.adsterraScript) {
+    var st = document.createElement('div'); st.id = 'adSticky';
+    if (C.rsyaSticky) {
+      var w = document.createElement('div'); w.id = 'yandex_rtb_' + C.rsyaSticky;
+      st.appendChild(w);
+      window.yaContextCb = window.yaContextCb || [];
+      window.yaContextCb.push(function(){
+        try { Ya.Context.AdvManager.render({blockId: C.rsyaSticky, renderTo: w.id, type: 'floorAd'}); } catch(e){}
+      });
+    } else if (C.adsterraScript) {
+      var f = document.createElement('iframe');
+      f.style.cssText = 'border:0;width:100%;height:100%';
+      f.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox allow-same-origin');
+      f.srcdoc = '<body style="margin:0;display:flex;align-items:center;justify-content:center">' +
+        '<scr' + 'ipt async data-cfasync="false" src="' + C.adsterraScript + '"></scr' + 'ipt></body>';
+      st.appendChild(f);
+    }
+    var css = document.createElement('style');
+    css.textContent = '#adSticky{position:fixed;left:0;right:0;bottom:0;height:100px;z-index:1190;' +
+      'background:#fff;border-top:1px solid #ccc;overflow:hidden}' +
+      '@media(min-width:761px){#adSticky{display:none}}' +
+      'body:has(#panel.open) #adSticky{display:none}' +
+      '@media(max-width:760px){' +
+        'body.has-sticky #counterChip{bottom:112px!important}' +
+        'body.has-sticky #contourHint{bottom:172px!important}' +
+        'body.has-sticky .leaflet-bottom.leaflet-right{bottom:104px}}';
+    document.head.appendChild(css);
+    document.body.appendChild(st);
+    document.body.classList.add('has-sticky');
+  }
+
+  /* 4. Донаты (Boosty и т.п.) */
+  var dl = document.getElementById('donateLink');
+  if (dl) {
+    if (C.donateUrl) dl.setAttribute('href', C.donateUrl);
+    if ((dl.getAttribute('href') || '').indexOf('http') === 0) dl.style.display = 'inline-block';
+  }
 })();
 </script>
-<!-- СЧЁТЧИК ЯНДЕКС.МЕТРИКА: вставьте сюда код счётчика с metrika.yandex.ru
-     (шаг С1 инструкции). Код ставится ДО этой строки и до </body>. -->
+<!-- СЧЁТЧИК ЯНДЕКС.МЕТРИКА и РЕКЛАМНЫЕ БЛОКИ настраиваются в ads-config.js:
+     metrikaId, rsyaPanel, rsyaStats, rsyaSticky, adsterraScript, donateUrl.
+     Инструкция — в файле instrukciya_publikacii.txt, ЧАСТЬ 3. -->
 </body>
 </html>
