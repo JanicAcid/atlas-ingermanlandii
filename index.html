@@ -1158,7 +1158,7 @@ const ERA_LABEL = {}; ERAS.forEach(e=>ERA_LABEL[e.key]=e.label);
 
 const START_MOBILE = window.matchMedia("(max-width:760px)").matches;
 const map = L.map("map", {zoomControl:false}).setView([59.85, 29.65], 9);
-L.control.zoom({position: START_MOBILE ? "bottomright" : "topleft"}).addTo(map);
+L.control.zoom({position: "bottomright"}).addTo(map);
 const baseOSM = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     {maxZoom:19, attribution:'&copy; участники <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
 const baseLight = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
